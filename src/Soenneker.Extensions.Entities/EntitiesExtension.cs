@@ -22,8 +22,9 @@ public static class EntitiesExtension
     public static string ToDocumentId<T>(this T entity) where T : IEntity
     {
         string id = entity.Id;
-        (_, Range document) = id.ToSplitIdRanges();
-        return id[document];
+        id.ThrowIfNullOrEmpty(nameof(StringExtension.ToSplitIdRanges));
+        int separator = id.LastIndexOf(':');
+        return separator < 0 ? id : id[(separator + 1)..];
     }
 
     /// <summary>
@@ -37,7 +38,8 @@ public static class EntitiesExtension
     public static string ToPartitionKey<T>(this T entity) where T : IEntity
     {
         string id = entity.Id;
-        (Range partition, _) = id.ToSplitIdRanges();
-        return id[partition];
+        id.ThrowIfNullOrEmpty(nameof(StringExtension.ToSplitIdRanges));
+        int separator = id.LastIndexOf(':');
+        return separator < 0 ? id : id[..separator];
     }
 }
